@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { db } from './db.js';
-import { login, requiereAdmin, limitar } from './auth.js';
+import { login, cambiarPassword, requiereAdmin, limitar } from './auth.js';
 import { sitio, promosVigentes, leerPromo, ajustes } from './sitio.js';
 import { calcular, vigente, pesos } from '../shared/precios.js';
 
@@ -53,6 +53,11 @@ app.post('/api/login', limitar(10, 15 * 60e3), (req, res) => {
   const token = login(req.body?.password);
   if (!token) return res.status(401).json({ error: 'Contraseña incorrecta' });
   res.json({ token });
+});
+
+app.post('/api/password', requiereAdmin, limitar(10, 15 * 60e3), (req, res) => {
+  const r = cambiarPassword(req.body?.actual, req.body?.nueva);
+  res.status(r.error ? 400 : 200).json(r);
 });
 
 app.get('/api/sesion', requiereAdmin, (_req, res) => res.json({ ok: true }));

@@ -26,7 +26,9 @@ Entrá a `/admin` con la contraseña de `ADMIN_PASSWORD`.
 - **Cupones**: se aplican sobre el total ya rebajado. No tienen límite de usos.
 - **Secciones**: crear, editar, ordenar, ocultar o eliminar bloques de la landing.
 - **Videos**: pegá un link de YouTube y elegí en qué sección va.
-- **Noticias** y **Ajustes** (WhatsApp de los pedidos).
+- **Noticias** y **Ajustes** (WhatsApp de los pedidos y cambio de contraseña).
+
+Si se olvida la contraseña, cambiá `ADMIN_PASSWORD` en el servidor y reiniciá: la nueva variable reemplaza a la elegida en el panel.
 
 El pedido se envía por WhatsApp: no se cobra ni se guarda en el sitio. Pruebas de precios: `npm test`.
 

@@ -223,7 +223,50 @@ function Ajustes({ onAuthError }) {
         <div className="admin__formbtns"><button className="btn btn--dark">Guardar cambios</button></div>
         {msg?.ok && <p className="form-ok">{msg.ok}</p>}
       </form>
+      <CambiarPassword onAuthError={onAuthError} />
     </div>
+  );
+}
+
+function CambiarPassword({ onAuthError }) {
+  const vacio = { actual: '', nueva: '', repetir: '' };
+  const [f, setF] = useState(vacio);
+  const [msg, setMsg] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+  const campo = (name, label, autoComplete) => (
+    <label className="field">
+      <span>{label}</span>
+      <input type="password" value={f[name]} onChange={(e) => setF({ ...f, [name]: e.target.value })} autoComplete={autoComplete} minLength={name === 'actual' ? undefined : 10} required />
+    </label>
+  );
+
+  const guardar = async (e) => {
+    e.preventDefault();
+    if (f.nueva !== f.repetir) return setMsg({ error: 'Las contraseñas nuevas no coinciden' });
+    setGuardando(true);
+    try {
+      const { token } = await api.cambiarPassword({ actual: f.actual, nueva: f.nueva });
+      setToken(token);
+      setF(vacio);
+      setMsg({ ok: 'Contraseña cambiada. Se cerraron las sesiones en otros dispositivos.' });
+    } catch (err) {
+      if (err.status === 401) return onAuthError();
+      setMsg({ error: err.message });
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  return (
+    <form className="admin__form" onSubmit={guardar}>
+      <h2>Cambiar contraseña</h2>
+      {campo('actual', 'Contraseña actual', 'current-password')}
+      {campo('nueva', 'Contraseña nueva (10 caracteres o más)', 'new-password')}
+      {campo('repetir', 'Repetir contraseña nueva', 'new-password')}
+      {msg?.error && <p className="form-error" role="alert">{msg.error}</p>}
+      <div className="admin__formbtns"><button className="btn btn--dark" disabled={guardando}>{guardando ? 'Guardando…' : 'Cambiar contraseña'}</button></div>
+      {msg?.ok && <p className="form-ok" role="status">{msg.ok}</p>}
+    </form>
   );
 }
 

@@ -43,6 +43,7 @@ const apiServidor = {
   ordenarSecciones: (ids) => request('/secciones/orden', { method: 'POST', body: { ids } }),
   guardarAjustes: (body) => request('/ajustes', { method: 'PUT', body }),
   login: (password) => request('/login', { method: 'POST', body: { password } }),
+  cambiarPassword: (body) => request('/password', { method: 'POST', body }),
   sesion: () => request('/sesion'),
   upload: (file) => {
     const form = new FormData();
