@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { hoyArgentina, pesos, vigente } from '../../shared/precios.js';
+import { hoyArgentina, pesos, vigente, leerEntero } from '../../shared/precios.js';
 import { api, DEMO, getToken, setToken, ytThumb, formatearFecha } from '../api.js';
 
 const TIPOS_SECCION = [['texto', 'Texto con imagen y botón'], ['videos', 'Videos'], ['podcast', 'Episodios (estilo Calentando Bancas)'], ['tienda', 'Tienda'], ['noticias', 'Noticias']];
@@ -17,7 +17,7 @@ const RECURSOS = {
     vacio: { nombre: '', descripcion: '', precio: '', talles: '', imagen: '', categoria_id: '', visible: 1 },
     campos: [
       { name: 'nombre', label: 'Nombre', required: true },
-      { name: 'precio', label: 'Precio en pesos', type: 'number', placeholder: '25000', ayuda: 'Solo números. Vacío o 0 muestra "Precio a consultar".' },
+      { name: 'precio', label: 'Precio en pesos', type: 'number', placeholder: '25000', ayuda: 'Podés escribir 25000 o 25.000. Vacío o 0 muestra "Precio a consultar".' },
       { name: 'categoria_id', label: 'Categoría', type: 'select', options: (r) => [['', 'Sin categoría'], ...r.categorias.map((c) => [c.id, c.nombre])] },
       { name: 'talles', label: 'Talles (separados por coma)', placeholder: 'S, M, L, XL' },
       { name: 'descripcion', label: 'Descripción', type: 'textarea' },
@@ -516,8 +516,9 @@ function Campo({ c, value, onChange, onError }) {
       ) : c.type === 'select' ? (
         <select {...props}>{c.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
       ) : (
-        <input type={c.type || 'text'} {...(c.type === 'number' && { min: 0, step: 1, inputMode: 'numeric' })} {...props} />
+        <input type={c.type === 'number' ? 'text' : c.type || 'text'} {...(c.type === 'number' && { inputMode: 'decimal', autoComplete: 'off' })} {...props} />
       )}
+      {c.name === 'precio' && leerEntero(value) > 0 && <small className="field__ayuda">Se va a mostrar: <strong>{pesos(leerEntero(value))}</strong></small>}
       {c.ayuda && <small className="field__ayuda">{c.ayuda}</small>}
     </label>
   );

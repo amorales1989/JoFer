@@ -9,6 +9,15 @@ export const alcanza = (promo, producto) => {
   return (promo.producto_ids || []).includes(producto.id);
 };
 
+// Acepta 25000, 25.000 y $25.000. Devuelve null si no es un entero claro (25,50 o 25.00, por ejemplo)
+export function leerEntero(v) {
+  const s = String(v ?? '').trim().replace(/^\$\s*/, '');
+  if (!s) return 0;
+  if (!/^(\d+|\d{1,3}(\.\d{3})+)$/.test(s)) return null;
+  const n = Number(s.replace(/\./g, ''));
+  return Number.isSafeInteger(n) ? n : null;
+}
+
 export const pesos = (n) => `$${Math.round(n).toLocaleString('es-AR')}`;
 
 // El mejor descuento directo de una unidad: los descuentos no se acumulan entre sí

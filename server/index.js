@@ -6,7 +6,7 @@ import path from 'node:path';
 import { db } from './db.js';
 import { login, cambiarPassword, requiereAdmin, limitar } from './auth.js';
 import { sitio, promosVigentes, leerPromo, ajustes } from './sitio.js';
-import { calcular, vigente, pesos } from '../shared/precios.js';
+import { calcular, vigente, pesos, leerEntero } from '../shared/precios.js';
 
 const PORT = process.env.PORT || 3001;
 const UPLOADS_DIR = path.resolve(process.env.UPLOADS_DIR || 'data/uploads');
@@ -91,8 +91,8 @@ app.post('/api/pedido', limitar(60, 10 * 60e3), (req, res) => {
 class ErrorDato extends Error {}
 const texto = (v) => String(v ?? '').trim();
 const entero = (v) => {
-  const n = Number(v || 0);
-  if (!Number.isSafeInteger(n) || n < 0) throw new ErrorDato('Los importes y cantidades tienen que ser números enteros, sin puntos ni comas');
+  const n = leerEntero(v);
+  if (n === null) throw new ErrorDato('Los importes y cantidades van sin centavos: por ejemplo 25000 o 25.000');
   return n;
 };
 const bool = (v) => (v === true || v === 1 || v === '1' ? 1 : 0);

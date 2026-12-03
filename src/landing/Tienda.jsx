@@ -1,6 +1,32 @@
 import { useState } from 'react';
 import { mejorPrecio, etiquetasDe, pesos } from '../../shared/precios.js';
 
+// Contorno ondulado del sello (14 ondas)
+const ONDA = Array.from({ length: 84 }, (_, i) => {
+  const a = (i / 84) * Math.PI * 2;
+  const radio = 46.5 + 3 * Math.cos(a * 14);
+  return `${i ? 'L' : 'M'}${(50 + radio * Math.cos(a)).toFixed(2)} ${(50 + radio * Math.sin(a)).toFixed(2)}`;
+}).join('') + 'Z';
+
+function Sello({ texto }) {
+  const esOff = texto.startsWith('-');
+  const largo = texto.length > 4;
+  return (
+    <div className="sello" role="img" aria-label={esOff ? `${texto.slice(1)} de descuento` : `Promo ${texto}`}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path d={ONDA} fill="#fbfaf1" />
+        <path d={ONDA} fill="#041282" transform="translate(50 50) scale(.92) translate(-50 -50)" />
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#ff7983" strokeWidth="1.4" strokeDasharray="2.5 2.5" />
+      </svg>
+      <span aria-hidden="true">
+        <small>{esOff ? 'Ahorrá' : 'Promo'}</small>
+        <b className={largo ? 'es-largo' : ''}>{esOff ? texto.slice(1) : texto}</b>
+        {esOff && <small>OFF</small>}
+      </span>
+    </div>
+  );
+}
+
 const talles = (p) => (p.talles || '').split(',').map((t) => t.trim()).filter(Boolean);
 
 export default function Tienda({ seccion, productos, categorias, promos, carrito, cargando }) {
@@ -55,7 +81,10 @@ function Producto({ p, promos, carrito }) {
     <article className="producto">
       <div className="producto__img">
         {p.imagen ? <img src={p.imagen} alt={p.nombre} loading="lazy" /> : <span>JOFER</span>}
-        {etiquetas.length > 0 && <div className="producto__tags">{etiquetas.map((e) => <em key={e} className="producto__tag">{e}</em>)}</div>}
+        {etiquetas.length > 0 && <Sello texto={etiquetas[0]} />}
+        {etiquetas.length > 1 && (
+          <div className="producto__tags">{[...new Set(etiquetas.slice(1))].map((e) => <em key={e} className="producto__tag">+ {e}</em>)}</div>
+        )}
       </div>
       <div className="producto__body">
         <h3>{p.nombre}</h3>

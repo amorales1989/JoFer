@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calcular, vigente } from '../shared/precios.js';
+import { calcular, vigente, leerEntero } from '../shared/precios.js';
 
 const P = [
   { id: 1, precio: 20000, categoria_id: 1 },
@@ -26,4 +26,10 @@ test('precio a confirmar', () => assert.equal(calcular([{ id: 4, cantidad: 2 }],
 test('vigencia incluye ambos extremos', () => {
   const p = { activa: 1, desde: '2026-12-01', hasta: '2026-12-03' };
   assert.deepEqual(['2026-11-30', '2026-12-01', '2026-12-03', '2026-12-04'].map((h) => vigente(p, h)), [false, true, true, false]);
+});
+test('importes con y sin punto de miles', () => {
+  for (const v of ['25000', '25.000', '$25.000', '$ 25.000', 25000]) assert.equal(leerEntero(v), 25000);
+  assert.equal(leerEntero('1.250.000'), 1250000);
+  assert.equal(leerEntero(''), 0);
+  for (const v of ['25,50', '25.00', '25.0000', '-5', 'abc', '1e5', 25.5]) assert.equal(leerEntero(v), null);
 });
