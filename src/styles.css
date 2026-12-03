@@ -522,6 +522,11 @@ h1, h2, h3, p { margin: 0; }
 }
 .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--navy); }
 .field textarea { resize: vertical; }
+.pass { position: relative; }
+.field .pass input { padding-right: 48px; }
+.pass button { position: absolute; right: 2px; top: 0; bottom: 0; width: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--ink); opacity: .6; }
+.pass button:hover { opacity: 1; }
+.pass svg { width: 20px; height: 20px; }
 .form-error { color: #c0182a; font-size: 14px; font-weight: 600; }
 .form-ok { color: #157a3f; font-size: 14px; font-weight: 600; }
 

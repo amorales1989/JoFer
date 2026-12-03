@@ -133,6 +133,22 @@ export default function Admin() {
   return <Panel onLogout={() => { setToken(null); setEstado('login'); }} />;
 }
 
+function InputPassword(props) {
+  const [ver, setVer] = useState(false);
+  return (
+    <div className="pass">
+      <input {...props} type={ver ? 'text' : 'password'} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+      <button type="button" onClick={() => setVer(!ver)} aria-label={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+          {ver && <path d="M4 4l16 16" />}
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 function Login({ onOk }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -158,10 +174,10 @@ function Login({ onOk }) {
       <form className="login" onSubmit={submit}>
         <p className="login__logo">JOFER</p>
         <h1>Panel de contenido</h1>
-        <label className="field">
+        <div className="field">
           <span>Contraseña</span>
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required />
-        </label>
+          <InputPassword aria-label="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" autoFocus required />
+        </div>
         {error && <p className="form-error">{error}</p>}
         <button className="btn btn--dark" disabled={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</button>
         <a href="/" className="login__back">← Volver a la landing</a>
@@ -234,10 +250,10 @@ function CambiarPassword({ onAuthError }) {
   const [msg, setMsg] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const campo = (name, label, autoComplete) => (
-    <label className="field">
+    <div className="field">
       <span>{label}</span>
-      <input type="password" value={f[name]} onChange={(e) => setF({ ...f, [name]: e.target.value })} autoComplete={autoComplete} minLength={name === 'actual' ? undefined : 10} required />
-    </label>
+      <InputPassword aria-label={label} value={f[name]} onChange={(e) => setF({ ...f, [name]: e.target.value })} autoComplete={autoComplete} minLength={name === 'actual' ? undefined : 10} required />
+    </div>
   );
 
   const guardar = async (e) => {
