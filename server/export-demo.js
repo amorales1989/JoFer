@@ -2,7 +2,7 @@
 // Uso: npm run export-demo
 import fs from 'node:fs';
 import path from 'node:path';
-import { db } from './db.js';
+import { sitio } from './sitio.js';
 
 const UPLOADS_DIR = path.resolve(process.env.UPLOADS_DIR || 'data/uploads');
 const DEMO_DIR = path.resolve('public/demo');
@@ -20,13 +20,8 @@ const copiarImagen = (ruta) => {
   return `/demo/uploads/${archivo}`;
 };
 
-const orden = { productos: 'creado_en DESC, id DESC', videos: 'creado_en DESC, id DESC', noticias: 'fecha DESC, id DESC' };
-
-for (const [tabla, ord] of Object.entries(orden)) {
-  const filas = db.prepare(`SELECT * FROM ${tabla} ORDER BY ${ord}`).all();
-  for (const f of filas) if ('imagen' in f) f.imagen = copiarImagen(f.imagen);
-  fs.writeFileSync(path.join(DEMO_DIR, `${tabla}.json`), JSON.stringify(filas, null, 2));
-  console.log(`${tabla}: ${filas.length}`);
-}
+const datos = sitio();
+for (const tabla of ['secciones', 'productos', 'noticias']) for (const f of datos[tabla]) f.imagen = copiarImagen(f.imagen);
+fs.writeFileSync(path.join(DEMO_DIR, 'sitio.json'), JSON.stringify(datos, null, 2));
 
 console.log(`Demo exportada en ${path.relative(process.cwd(), DEMO_DIR)}/`);

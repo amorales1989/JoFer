@@ -21,9 +21,14 @@ npm start              # sirve landing + API en http://localhost:3001
 
 Entrá a `/admin` con la contraseña de `ADMIN_PASSWORD`.
 
-- **Productos**: nombre, precio, descripción, imagen, link de compra (tienda, Mercado Pago, `https://wa.me/…`) y marca (JoFer o Calentando Bancas).
-- **Videos**: pegá cualquier link de YouTube (watch, youtu.be, shorts, live). Elegí si va en *Videos JoFer* o en *Calentando Bancas*. Se reproducen dentro de la landing.
-- **Noticias**: título, fecha, resumen, texto completo e imagen. Se abren en un modal.
+- **Productos y categorías**: precio en pesos, talles, imagen, visibilidad. Las categorías son los filtros de la tienda.
+- **Promos**: porcentaje, precio rebajado, 2x1/3x2 o combo, con fechas opcionales. No se acumulan entre sí: cada unidad entra en una sola promo.
+- **Cupones**: se aplican sobre el total ya rebajado. No tienen límite de usos.
+- **Secciones**: crear, editar, ordenar, ocultar o eliminar bloques de la landing.
+- **Videos**: pegá un link de YouTube y elegí en qué sección va.
+- **Noticias** y **Ajustes** (WhatsApp de los pedidos).
+
+El pedido se envía por WhatsApp: no se cobra ni se guarda en el sitio. Pruebas de precios: `npm test`.
 
 ## Datos
 
@@ -31,12 +36,10 @@ Entrá a `/admin` con la contraseña de `ADMIN_PASSWORD`.
 - Paleta JoFer: `#FBFAF1 #F1DEE6 #FCA65E #FF7983 #041282 #080808`. Calentando Bancas: `#D2A950 #F48328 #373F41`.
 - Tipografía: Neue Haas Grotesk si está instalada; si no, *Inter Tight* (Google Fonts). Calentando Bancas usa *Montserrat*.
 
-## Demo en Vercel (sin servidor)
+## Servidor (Coolify)
 
-La demo es una versión estática: lee el contenido de `public/demo/*.json` y el panel `/admin` guarda los cambios solo en el navegador de quien lo usa.
+Build Pack **Dockerfile**, puerto **3001**, volumen persistente en **`/app/data`** (base y fotos) y variables `ADMIN_PASSWORD` y `SESSION_SECRET`. Una sola instancia: SQLite no admite réplicas. Copia de seguridad diaria del volumen, fuera del VPS.
 
-1. Cargá o editá el contenido en local (`npm run dev` + `/admin`, o `npm run seed`).
-2. Exportalo para la demo: `npm run export-demo` (genera `public/demo/`).
-3. Subí el repo a GitHub (incluida la carpeta `public/demo/`) e importalo en Vercel. `vercel.json` ya tiene la configuración: no hace falta tocar nada.
+## Versión estática (Vercel)
 
-Para probar la demo en local: `npm run build:demo && npx vite preview`.
+Solo lectura, sin panel ni cupones. `npm run export-demo` genera `public/demo/` desde la base y `npm run build:demo` la compila.

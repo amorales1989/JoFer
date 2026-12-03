@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formatearFecha } from '../api.js';
 
-export default function Noticias({ noticias, cargando }) {
+export default function Noticias({ seccion, noticias, cargando }) {
   const [abierta, setAbierta] = useState(null);
 
   useEffect(() => {
@@ -18,10 +18,10 @@ export default function Noticias({ noticias, cargando }) {
   const [destacada, ...resto] = noticias;
 
   return (
-    <section id="noticias" className="noticias">
+    <section id={seccion.ancla} className="noticias">
       <div className="wrap">
         <div className="section-head">
-          <h2 className="section-title">Noticias</h2>
+          <h2 className="section-title">{seccion.titulo}</h2>
         </div>
 
         {!destacada ? (

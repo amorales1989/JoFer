@@ -34,10 +34,14 @@ async function request(path, { method = 'GET', body, form } = {}) {
 export const DEMO = import.meta.env.VITE_DEMO === 'true';
 
 const apiServidor = {
-  list: (recurso, query = '') => request(`/${recurso}${query}`),
+  sitio: () => request('/sitio'),
+  pedido: (body) => request('/pedido', { method: 'POST', body }),
+  list: (recurso) => request(`/${recurso}`),
   create: (recurso, body) => request(`/${recurso}`, { method: 'POST', body }),
   update: (recurso, id, body) => request(`/${recurso}/${id}`, { method: 'PUT', body }),
   remove: (recurso, id) => request(`/${recurso}/${id}`, { method: 'DELETE' }),
+  ordenarSecciones: (ids) => request('/secciones/orden', { method: 'POST', body: { ids } }),
+  guardarAjustes: (body) => request('/ajustes', { method: 'PUT', body }),
   login: (password) => request('/login', { method: 'POST', body: { password } }),
   sesion: () => request('/sesion'),
   upload: (file) => {

@@ -13,7 +13,7 @@ const ICONOS = {
   ),
 };
 
-export default function Footer({ links, tracks, redes }) {
+export default function Footer({ links, tracks, anclaTracks, redes }) {
   return (
     <footer className="footer">
       <div className="footer__bg" aria-hidden="true">
@@ -39,7 +39,7 @@ export default function Footer({ links, tracks, redes }) {
             <h3>Vínculos</h3>
             <ol className="footer__tracks">
               {tracks.map((t, i) => (
-                <li key={t}><span>{String(i + 1).padStart(2, '0')}</span><a href="#videos">{t}</a></li>
+                <li key={t}><span>{String(i + 1).padStart(2, '0')}</span><a href={anclaTracks}>{t}</a></li>
               ))}
             </ol>
           </div>

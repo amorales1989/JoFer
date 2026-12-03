@@ -31,9 +31,11 @@ const productos = [
   ['Buzo JoFer', 'Buzo oversize con capucha y JOFER bordado en el pecho.', '$48.000', 'buzo.jpg', 'jofer'],
   ['Póster Vínculos', 'Impresión 50×70 cm en papel mate con el tracklist del EP.', '$12.000', 'poster.jpg', 'jofer'],
   ['Pack de stickers', 'Seis stickers, uno por cada canción de Vínculos.', '$4.500', 'stickers.jpg', 'jofer'],
-  ['Remera Calentando Bancas', 'La oficial del asado y podcast. Logo a color en el frente.', '$20.000', 'cb-remera.jpg', 'cb'],
-  ['Gorra Calentando Bancas', 'Gorra trucker con logo bordado. Talle único ajustable.', '$16.000', 'cb-gorra.jpg', 'cb'],
-  ['Mate Calentando Bancas', 'Para la previa de cada episodio. Calabaza forrada con logo grabado.', '$14.000', 'cb-mate.jpg', 'cb'],
+  ['Remera Gracia Sublime', 'Cruz al frente y la frase Gracia Sublime, inspirada en Efesios 2:8.', '', 'cr-gracia.jpg', 'cristiano'],
+  ['Remera El Señor es mi pastor', 'Diseño tipográfico del Salmo 23:1.', '', 'cr-pastor.jpg', 'cristiano'],
+  ['Remera Todo lo puedo en Cristo', 'Diseño tipográfico de Filipenses 4:13.', '', 'cr-todo.jpg', 'cristiano'],
+  ['Remera Volvé a casa', 'Inspirada en la historia del hijo pródigo, Lucas 15:20.', '', 'cr-hijo.jpg', 'cristiano'],
+  ['Llavero Gracia', 'Llavero con cruz y la palabra Gracia.', '', 'cr-llavero.jpg', 'cristiano'],
 ];
 
 // En orden de aparición: el primero es el video destacado
@@ -98,15 +100,21 @@ const cargar = db.transaction(() => {
     for (const t of ['productos', 'videos', 'noticias']) db.exec(`DELETE FROM ${t}; DELETE FROM sqlite_sequence WHERE name = '${t}';`);
   }
 
+  const categoria = (marca) => {
+    const nombre = marca === 'cristiano' ? 'Diseños cristianos' : 'JoFer';
+    db.prepare('INSERT OR IGNORE INTO categorias (nombre) VALUES (?)').run(nombre);
+    return db.prepare('SELECT id FROM categorias WHERE nombre = ?').get(nombre).id;
+  };
   const insProducto = db.prepare(
-    'INSERT INTO productos (nombre, descripcion, precio, imagen, link_compra, marca, creado_en) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    'INSERT INTO productos (nombre, descripcion, precio, imagen, categoria_id, creado_en) VALUES (?, ?, ?, ?, ?, ?)'
   );
   productos.forEach(([nombre, desc, precio, img, marca], i) =>
-    insProducto.run(nombre, desc, precio, imagen(img), 'https://www.instagram.com/jofer.jf/', marca, hace(i))
+    insProducto.run(nombre, desc, Number(precio.replace(/\D/g, '')), imagen(img), categoria(marca), hace(i))
   );
 
-  const insVideo = db.prepare('INSERT INTO videos (titulo, youtube_id, descripcion, seccion, creado_en) VALUES (?, ?, ?, ?, ?)');
-  videos.forEach(([titulo, id, desc, seccion], i) => insVideo.run(titulo, id, desc, seccion, hace(i)));
+  const seccion = (s) => db.prepare('SELECT id FROM secciones WHERE tipo = ? ORDER BY orden').get(s === 'cb' ? 'podcast' : 'videos')?.id ?? null;
+  const insVideo = db.prepare('INSERT INTO videos (titulo, youtube_id, descripcion, seccion_id, creado_en) VALUES (?, ?, ?, ?, ?)');
+  videos.forEach(([titulo, id, desc, s], i) => insVideo.run(titulo, id, desc, seccion(s), hace(i)));
 
   const insNoticia = db.prepare('INSERT INTO noticias (titulo, resumen, cuerpo, imagen, fecha) VALUES (?, ?, ?, ?, ?)');
   noticias.forEach(([titulo, resumen, cuerpo, img, fecha]) => insNoticia.run(titulo, resumen, cuerpo, imagen(img), fecha));

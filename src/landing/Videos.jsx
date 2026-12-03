@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import YouTube from './YouTube.jsx';
 import { ytThumb } from '../api.js';
 
-export default function Videos({ videos, cargando }) {
+export default function Videos({ seccion, videos, cargando }) {
   const [actualId, setActualId] = useState(null);
   const [reproducir, setReproducir] = useState(false);
 
@@ -15,15 +15,15 @@ export default function Videos({ videos, cargando }) {
   const elegir = (id) => {
     setActualId(id);
     setReproducir(true);
-    document.getElementById('videos')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById(seccion.ancla)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <section id="videos" className="videos">
+    <section id={seccion.ancla} className="videos">
       <div className="wrap">
         <div className="section-head">
-          <h2 className="section-title">Videos</h2>
-          <p className="section-sub">El EP Vínculos completo, sesiones en vivo y nuestra historia.</p>
+          <h2 className="section-title">{seccion.titulo}</h2>
+          {seccion.texto && <p className="section-sub">{seccion.texto}</p>}
         </div>
 
         {!actual ? (

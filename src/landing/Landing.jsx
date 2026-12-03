@@ -4,15 +4,11 @@ import Videos from './Videos.jsx';
 import CalentandoBancas from './CalentandoBancas.jsx';
 import Tienda from './Tienda.jsx';
 import Noticias from './Noticias.jsx';
+import Texto from './Texto.jsx';
+import Carrito from './Carrito.jsx';
+import { useCarrito } from './carrito.js';
 import Footer from './Footer.jsx';
 import MiniPlayer from './MiniPlayer.jsx';
-
-const LINKS = [
-  ['#videos', 'Videos'],
-  ['#calentando-bancas', 'Calentando Bancas'],
-  ['#tienda', 'Tienda'],
-  ['#noticias', 'Noticias'],
-];
 
 const EP = [
   ['Hijo Pródigo', 'p8O-6OxmE3w'],
@@ -29,18 +25,24 @@ const REDES = [
   ['https://www.instagram.com/jofer.jf/', 'Instagram'],
 ];
 
+const VACIO = { secciones: [], categorias: [], productos: [], videos: [], noticias: [], promos: [], ajustes: {} };
+
 function useDatos() {
-  const [datos, setDatos] = useState({ videos: [], productos: [], noticias: [], cargando: true });
+  const [datos, setDatos] = useState({ ...VACIO, cargando: true });
   useEffect(() => {
-    Promise.all([api.list('videos'), api.list('productos'), api.list('noticias')])
-      .then(([videos, productos, noticias]) => setDatos({ videos, productos, noticias, cargando: false }))
+    api.sitio()
+      .then((s) => setDatos({ ...VACIO, ...s, cargando: false }))
       .catch(() => setDatos((d) => ({ ...d, cargando: false })));
   }, []);
   return datos;
 }
 
 export default function Landing() {
-  const { videos, productos, noticias, cargando } = useDatos();
+  const { secciones, categorias, productos, videos, noticias, promos, ajustes, cargando } = useDatos();
+  const carrito = useCarrito();
+  const links = secciones.filter((s) => s.en_menu).map((s) => [`#${s.ancla}`, s.titulo]);
+  const podcast = secciones.find((s) => s.tipo === 'podcast');
+  const hayVideos = secciones.find((s) => s.tipo === 'videos');
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [enCurso, setEnCurso] = useState(null);
@@ -65,7 +67,7 @@ export default function Landing() {
           <span /><span />
         </button>
         <nav className="nav__links">
-          {LINKS.map(([href, label]) => (
+          {links.map(([href, label]) => (
             <a key={href} href={href} onClick={() => setMenu(false)}>{label}</a>
           ))}
         </nav>
@@ -91,7 +93,7 @@ export default function Landing() {
               </p>
               <div className="hero__ctas">
                 <a href="#vinculos" className="btn btn--light">▶ Escuchar el EP</a>
-                <a href="#calentando-bancas" className="btn btn--ghost">Calentando Bancas</a>
+                {podcast && <a href={`#${podcast.ancla}`} className="btn btn--ghost">{podcast.titulo}</a>}
               </div>
             </div>
 
@@ -160,13 +162,20 @@ export default function Landing() {
           </ul>
         </section>
 
-        <Videos videos={videos.filter((v) => v.seccion === 'jofer')} cargando={cargando} />
-        <CalentandoBancas videos={videos.filter((v) => v.seccion === 'cb')} cargando={cargando} />
-        <Tienda productos={productos} cargando={cargando} />
-        <Noticias noticias={noticias} cargando={cargando} />
+        {secciones.map((s) => {
+          const propios = videos.filter((v) => v.seccion_id === s.id);
+          if (s.tipo === 'videos') return <Videos key={s.id} seccion={s} videos={propios} cargando={cargando} />;
+          if (s.tipo === 'podcast') return <CalentandoBancas key={s.id} seccion={s} videos={propios} cargando={cargando} />;
+          if (s.tipo === 'tienda') return <Tienda key={s.id} seccion={s} {...{ productos, categorias, promos, carrito, cargando }} />;
+          if (s.tipo === 'noticias') return <Noticias key={s.id} seccion={s} noticias={noticias} cargando={cargando} />;
+          return <Texto key={s.id} seccion={s} />;
+        })}
       </main>
 
-      <Footer links={LINKS} tracks={TRACKS} redes={REDES} />
+      <Footer links={links} tracks={TRACKS} anclaTracks={hayVideos ? `#${hayVideos.ancla}` : '#vinculos'} redes={REDES} />
+      {secciones.some((s) => s.tipo === 'tienda') && !enCurso && (
+        <Carrito {...{ carrito, productos, promos, cargando }} whatsapp={ajustes.whatsapp} />
+      )}
       {enCurso && <MiniPlayer {...enCurso} onClose={() => setEnCurso(null)} />}
     </>
   );
